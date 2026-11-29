@@ -81,7 +81,7 @@ def test_gemini_provider_parses_mocked_response():
     }
     mock_resp.raise_for_status = MagicMock()
 
-    with patch("src.bull_bear_ai.agents.requests.post", return_value=mock_resp) as post_mock:
+    with patch("src.bull_bear_ai.requests.post", return_value=mock_resp) as post_mock:
         provider = GeminiProvider(api_key="test-key")
         out = provider.generate("Evaluate NVDA")
 
