@@ -1,52 +1,78 @@
 # quant-sentinel
 
-Modular FinTech and financial anomaly detection monorepo built with reproducible data pipelines, SQL storage, and test-driven engineering.
+Modular FinTech and financial anomaly detection monorepo built with reproducible data pipelines (`seed=42`), SQLite/SQL persistence, anti-leakage ML, and test-driven engineering (`17/17` pytest passing).
 
-## Architecture
+## System Architecture
+
+```mermaid
+flowchart LR
+    A["SEC EDGAR & yfinance"] --> B["src/insider_radar.py"]
+    A --> D["src/bull_bear_ai.py"]
+    C["IBM AML-Data / CSV"] --> E["src/mule_detector.py"]
+    F["Earnings Audio & Transcripts"] --> G["src/earnings_stress.py"]
+    H["Receipt OCR & BLS CPI"] --> I["src/inflation_ocr.py"]
+    B --> J[("SQLite / SQL")]
+    E --> J
+    B & D & E & G & I --> K["Streamlit Dashboard (app.py)"]
+```
 
 ```text
 quant-sentinel/
 ├── src/
 │   ├── config.py          # Shared config (SEED=42, SEC EDGAR headers, paths)
-│   ├── insider_radar.py   # Phase 1: Form 4 XML parser, rolling cluster detector, SQLite store
-│   ├── mule_detector.py   # Phase 2: NetworkX ring detector and anti-leakage risk classifier
-│   ├── bull_bear_ai.py    # Phase 3: Grounded Bull vs. Bear multi-agent debate + Judge
-│   ├── earnings_stress.py # Phase 4: Acoustic energy/spectral + transcript hedging stress index
-│   └── inflation_ocr.py   # Phase 5: Receipt text/OCR parser + personal vs. official CPI spread
-├── sql/                 # Portable DDL and indexing schemas
-├── tests/               # Pytest suite (TDD red-to-green)
-├── images/              # 300 DPI analytical figures
-├── notebook.ipynb       # Exploratory and evaluation notebook
-├── app.py               # Streamlit dashboard
+│   ├── insider_radar.py   # Module 1: Form 4 XML parser, rolling cluster detector, SQLite store
+│   ├── mule_detector.py   # Module 2: NetworkX ring detector and anti-leakage risk classifier
+│   ├── bull_bear_ai.py    # Module 3: Grounded Bull vs. Bear multi-agent debate + Judge
+│   ├── earnings_stress.py # Module 4: Acoustic energy/spectral + transcript hedging stress index
+│   └── inflation_ocr.py   # Module 5: Receipt text/OCR parser + personal vs. official CPI spread
+├── sql/                   # Portable DDL and indexing schemas
+├── tests/                 # Pytest suite (TDD red-to-green, 17 passed)
+├── images/                # 300 DPI analytical figures
+├── notebook.ipynb         # Exploratory notebook
+├── app.py                 # Unified 5-tab Streamlit dashboard
 └── requirements.txt
 ```
 
-## Phase 1: Insider Cluster-Buy Radar
+## Module Overview & Verified Baseline (`seed=42`)
 
-Detects concurrent open-market insider purchases (SEC Form 4 transaction code `P`) where at least `N` distinct insiders buy shares of the same ticker within a rolling `W`-day window.
+| # | Module | Core Stack | Key Output / Baseline Metric |
+|---|---|---|---|
+| 1 | **Insider Cluster-Buy Radar** | `SEC EDGAR API`, `pandas`, `SQLite` | Detects 3+ distinct insiders buying within 14 days (demo: 2 clusters `CRWD`, `NVDA`) |
+| 2 | **Money Mule Ring Detector** | `NetworkX`, `scikit-learn` | Directed cycle detection (`3-6` hops) + anti-leakage classifier (`ROC-AUC: 1.000`) |
+| 3 | **Bull vs. Bear AI Debate** | `yfinance`, `SEC EDGAR`, `Gemini API` | Grounded 3-agent thesis & judge scoring (live Gemini or deterministic fallback) |
+| 4 | **Earnings Call Stress Detector** | `NumPy FFT`, `pandas` | Acoustic + hedging stress index (`0-100`) vs. next-day return (`r = -0.805`) |
+| 5 | **Personal Inflation Tracker** | `Regex / Tesseract OCR`, `BLS API` | Personal basket inflation (`10.52%`) vs. Official CPI (`3.20%`, `+7.32 pp`) |
 
-- **Ingestion:** `src/insider_radar/edgar_client.py` fetches company submissions from `data.sec.gov` and parses raw Form 4 XML filings.
-- **Detection:** `src/insider_radar/detector.py` filters non-purchase codes (`S`, `A`, `G`) and aggregates distinct insider clusters without overlapping duplicate windows.
-- **Storage:** `src/insider_radar/store.py` + `sql/insider_radar.sql` enforce idempotent `UNIQUE` upserts and SQL pre-filtering.
+---
+
+## Visual Showcase (300 DPI)
+
+### 1. Insider Cluster-Buy Radar
+Filters SEC Form 4 open-market purchases (`P`), enforces idempotent SQLite upserts, and flags concurrent distinct-insider accumulation.
 
 ![Insider Cluster-Buy Signal Overview](images/insider_cluster_overview.png)
 
-## Phase 2: Money Mule Ring Detector
-
-Maps directed payment transfers as a weighted graph to detect multi-hop laundering cycles (fraud rings) and score account-level risk without data leakage.
-
-- **Graph Engine:** `src/mule_detector/graph_engine.py` normalizes `IBM/AML-Data` or edge-list CSVs, builds weighted `NetworkX` DiGraphs, extracts directed simple cycles (`3-6` hops), and computes node structural features (`in_degree`, `out_degree`, `flow_imbalance`, `pagerank`, `in_cycle_count`).
-- **Anti-Leakage Classifier:** `src/mule_detector/model.py` performs `train_test_split` (`seed=42`) prior to fitting `StandardScaler` exclusively on `X_train`, then evaluates `LogisticRegression` on held-out test accounts.
-- **SQL Schema:** `sql/mule_detector.sql` defines `aml_transactions` and `detected_mule_rings`.
+### 2. Money Mule Ring Detector
+Maps payment transfers as weighted directed graphs to isolate laundering cycles and trains an account-level risk classifier with `StandardScaler` fit exclusively on `X_train`.
 
 ![Detected Money Mule Rings](images/mule_ring_network.png)
 
-## Phase 3: Bull vs. Bear AI Debate
+### 3. Bull vs. Bear AI Debate
+Grounds opposing Bull and Bear arguments in `yfinance` fundamentals and recent `10-K` / `10-Q` / `8-K` filings before scoring via an impartial Judge.
 
-Synthesizes opposing investment theses grounded strictly in `yfinance` fundamentals and recent SEC EDGAR filings (`10-K`, `10-Q`, `8-K`), scored by an impartial Judge agent.
+![Bull vs. Bear AI Debate Scorecard](images/bull_bear_scorecard.png)
 
-- **Context Grounding:** `src/bull_bear_ai/context_builder.py` pulls live or cached metrics and SEC filing metadata.
-- **Agents & Judge:** `src/bull_bear_ai/agents.py` supports Google AI Studio (`GeminiProvider` via `GEMINI_API_KEY`) and a zero-API-key `DeterministicRuleProvider` for reproducible testing.
+### 4. Earnings Call Stress Detector
+Combines acoustic energy variance and spectral centroid with transcript hedging density into a composite stress score correlated against post-earnings returns.
+
+![Earnings Call Stress vs. Next-Day Return](images/earnings_stress_correlation.png)
+
+### 5. Personal Inflation Tracker
+Parses grocery receipt line items and measures personal basket price drift against official CPI benchmarks.
+
+![Personal Basket Inflation vs. Official CPI](images/personal_inflation_spread.png)
+
+---
 
 ## Quickstart
 
@@ -56,10 +82,6 @@ python -m pytest -v
 streamlit run app.py
 ```
 
-## Roadmap
-
-1. **Phase 1 (Implemented):** Insider Cluster-Buy Radar (`SEC EDGAR` -> `pandas` -> `SQLite/SQL`)
-2. **Phase 2 (Implemented):** Money Mule Ring Detector (`NetworkX` + Anti-Leakage Graph Risk Classifier)
-3. **Phase 3 (Implemented):** Bull vs. Bear AI Debate (Grounded Multi-Agent + Gemini API / Deterministic)
-4. **Phase 4 (Implemented):** Earnings Call Stress Detector (Acoustic + Transcript Hedging Index)
-5. **Phase 5 (Implemented):** Personal Inflation Tracker (Receipt Parser + Personal vs. Official CPI)
+Optional environment variables:
+- `GEMINI_API_KEY`: enables live Google AI Studio (Gemini) reasoning in Module 3.
+- `SEC_USER_AGENT`: custom `User-Agent` string for live SEC EDGAR requests.
