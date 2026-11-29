@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 SEED = 42
-ROOT_DIR = Path(__file__).resolve().parents[2]
+ROOT_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT_DIR / "data"
 IMAGES_DIR = ROOT_DIR / "images"
 SQL_DIR = ROOT_DIR / "sql"

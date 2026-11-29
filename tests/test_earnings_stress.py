@@ -2,13 +2,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.earnings_stress.analyzer import (
+from src.earnings_stress import (
     compute_composite_stress_index,
     correlate_stress_with_returns,
     extract_acoustic_stress_features,
+    run_earnings_stress_pipeline,
     score_transcript_hedging,
 )
-from src.earnings_stress.pipeline import run_earnings_stress_pipeline
 
 
 def test_extract_acoustic_stress_features_distinguishes_high_variance_signal():

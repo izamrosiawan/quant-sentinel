@@ -1,12 +1,12 @@
 import pandas as pd
 import pytest
 
-from src.inflation_ocr.cpi_comparator import (
+from src.inflation_ocr import (
     compare_against_official_cpi,
     compute_personal_inflation,
+    parse_receipt_text,
+    run_inflation_pipeline,
 )
-from src.inflation_ocr.pipeline import run_inflation_pipeline
-from src.inflation_ocr.receipt_parser import parse_receipt_text
 
 
 def test_parse_receipt_text_extracts_items_and_prices():

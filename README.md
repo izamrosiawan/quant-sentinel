@@ -7,12 +7,12 @@ Modular FinTech and financial anomaly detection monorepo built with reproducible
 ```text
 quant-sentinel/
 ├── src/
-│   ├── common/          # Shared config (SEED=42, SEC EDGAR headers, paths)
-│   ├── insider_radar/   # Phase 1: Form 4 XML parser, rolling cluster detector, SQLite store
-│   ├── mule_detector/   # Phase 2: NetworkX ring detector and anti-leakage risk classifier
-│   ├── bull_bear_ai/    # Phase 3: Grounded Bull vs. Bear multi-agent debate + Judge
-│   ├── earnings_stress/ # Phase 4: Acoustic energy/spectral + transcript hedging stress index
-│   └── inflation_ocr/   # Phase 5: Receipt text/OCR parser + personal vs. official CPI spread
+│   ├── config.py          # Shared config (SEED=42, SEC EDGAR headers, paths)
+│   ├── insider_radar.py   # Phase 1: Form 4 XML parser, rolling cluster detector, SQLite store
+│   ├── mule_detector.py   # Phase 2: NetworkX ring detector and anti-leakage risk classifier
+│   ├── bull_bear_ai.py    # Phase 3: Grounded Bull vs. Bear multi-agent debate + Judge
+│   ├── earnings_stress.py # Phase 4: Acoustic energy/spectral + transcript hedging stress index
+│   └── inflation_ocr.py   # Phase 5: Receipt text/OCR parser + personal vs. official CPI spread
 ├── sql/                 # Portable DDL and indexing schemas
 ├── tests/               # Pytest suite (TDD red-to-green)
 ├── images/              # 300 DPI analytical figures

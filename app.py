@@ -1,14 +1,12 @@
 import pandas as pd
 import streamlit as st
 
-from src.common.config import DEFAULT_DB_PATH
-from src.bull_bear_ai.pipeline import run_debate_pipeline
-from src.earnings_stress.pipeline import run_earnings_stress_pipeline
-from src.inflation_ocr.pipeline import run_inflation_pipeline
-from src.inflation_ocr.receipt_parser import parse_receipt_text
-from src.insider_radar.pipeline import run_insider_radar
-from src.insider_radar.store import InsiderStore
-from src.mule_detector.pipeline import run_mule_detector
+from src.config import DEFAULT_DB_PATH
+from src.bull_bear_ai import run_debate_pipeline
+from src.earnings_stress import run_earnings_stress_pipeline
+from src.inflation_ocr import parse_receipt_text, run_inflation_pipeline
+from src.insider_radar import InsiderStore, run_insider_radar
+from src.mule_detector import run_mule_detector
 
 st.set_page_config(
     page_title="Quant Sentinel",

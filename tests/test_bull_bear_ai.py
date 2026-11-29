@@ -1,11 +1,11 @@
 from unittest.mock import MagicMock, patch
 
-from src.bull_bear_ai.agents import (
+from src.bull_bear_ai import (
     DeterministicRuleProvider,
     GeminiProvider,
+    build_debate_context,
     run_bull_bear_debate,
 )
-from src.bull_bear_ai.context_builder import build_debate_context
 
 
 def test_build_debate_context_includes_grounded_metrics_and_filings():

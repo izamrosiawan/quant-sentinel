@@ -1,14 +1,14 @@
 import pandas as pd
 import pytest
 
-from src.mule_detector.graph_engine import (
+from src.mule_detector import (
     build_transaction_graph,
     detect_mule_rings,
     extract_node_features,
+    generate_aml_demo_data,
     normalize_aml_transactions,
+    train_mule_classifier,
 )
-from src.mule_detector.model import train_mule_classifier
-from src.mule_detector.pipeline import generate_aml_demo_data
 
 
 def test_normalize_aml_transactions_handles_ibm_schema():
