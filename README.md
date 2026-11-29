@@ -9,7 +9,8 @@ quant-sentinel/
 ├── src/
 │   ├── common/          # Shared config (SEED=42, SEC EDGAR headers, paths)
 │   ├── insider_radar/   # Phase 1: Form 4 XML parser, rolling cluster detector, SQLite store
-│   └── mule_detector/   # Phase 2: NetworkX ring detector and anti-leakage risk classifier
+│   ├── mule_detector/   # Phase 2: NetworkX ring detector and anti-leakage risk classifier
+│   └── bull_bear_ai/    # Phase 3: Grounded Bull vs. Bear multi-agent debate + Judge
 ├── sql/                 # Portable DDL and indexing schemas
 ├── tests/               # Pytest suite (TDD red-to-green)
 ├── images/              # 300 DPI analytical figures
@@ -38,6 +39,13 @@ Maps directed payment transfers as a weighted graph to detect multi-hop launderi
 
 ![Detected Money Mule Rings](images/mule_ring_network.png)
 
+## Phase 3: Bull vs. Bear AI Debate
+
+Synthesizes opposing investment theses grounded strictly in `yfinance` fundamentals and recent SEC EDGAR filings (`10-K`, `10-Q`, `8-K`), scored by an impartial Judge agent.
+
+- **Context Grounding:** `src/bull_bear_ai/context_builder.py` pulls live or cached metrics and SEC filing metadata.
+- **Agents & Judge:** `src/bull_bear_ai/agents.py` supports Google AI Studio (`GeminiProvider` via `GEMINI_API_KEY`) and a zero-API-key `DeterministicRuleProvider` for reproducible testing.
+
 ## Quickstart
 
 ```bash
@@ -50,4 +58,5 @@ streamlit run app.py
 
 1. **Phase 1 (Implemented):** Insider Cluster-Buy Radar (`SEC EDGAR` -> `pandas` -> `SQLite/SQL`)
 2. **Phase 2 (Implemented):** Money Mule Ring Detector (`NetworkX` + Anti-Leakage Graph Risk Classifier)
-3. **Phase 3 (Planned):** Bull vs. Bear AI Debate, Earnings Call Stress Detector, Personal Inflation Tracker
+3. **Phase 3 (Implemented):** Bull vs. Bear AI Debate (Grounded Multi-Agent + Gemini API / Deterministic)
+4. **Phase 4 (Planned):** Earnings Call Stress Detector, Personal Inflation Tracker

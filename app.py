@@ -2,6 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from src.common.config import DEFAULT_DB_PATH
+from src.bull_bear_ai.pipeline import run_debate_pipeline
 from src.insider_radar.pipeline import run_insider_radar
 from src.insider_radar.store import InsiderStore
 from src.mule_detector.pipeline import run_mule_detector
@@ -30,8 +31,13 @@ st.markdown(
 st.title("Quant Sentinel")
 st.caption("Modular financial anomaly detection and market intelligence pipeline.")
 
-tab_radar, tab_mule, tab_roadmap = st.tabs(
-    ["Insider Cluster-Buy Radar", "Money Mule Ring Detector", "Architecture Roadmap"]
+tab_radar, tab_mule, tab_debate, tab_roadmap = st.tabs(
+    [
+        "Insider Cluster-Buy Radar",
+        "Money Mule Ring Detector",
+        "Bull vs. Bear AI Debate",
+        "Architecture Roadmap",
+    ]
 )
 
 with tab_radar:
@@ -115,11 +121,49 @@ with tab_mule:
             hide_index=True,
         )
 
+with tab_debate:
+    d_col1, d_col2, d_col3 = st.columns([1, 2, 1])
+    with d_col1:
+        debate_ticker = st.text_input("Ticker", value="NVDA")
+    with d_col2:
+        gemini_key = st.text_input("Gemini API Key (optional, blank = deterministic)", type="password")
+    with d_col3:
+        use_live_debate = st.checkbox("Use Live SEC + yfinance", value=False)
+
+    if st.button("Run Bull vs. Bear Debate"):
+        res = run_debate_pipeline(
+            ticker=debate_ticker.strip().upper() or "NVDA",
+            demo=not use_live_debate,
+            gemini_api_key=gemini_key.strip() or None,
+        )
+        verdict = res["verdict"]
+        v1, v2, v3 = st.columns(3)
+        v1.metric("Verdict", verdict.winner)
+        v2.metric("Bull Score", verdict.bull_score)
+        v3.metric("Bear Score", verdict.bear_score)
+        st.info(verdict.rationale)
+
+        b_col, r_col = st.columns(2)
+        with b_col:
+            st.subheader("Bull Case")
+            st.write(res["bull"].thesis)
+            for pt in res["bull"].points:
+                st.write(f"- {pt}")
+        with r_col:
+            st.subheader("Bear Case")
+            st.write(res["bear"].thesis)
+            for pt in res["bear"].points:
+                st.write(f"- {pt}")
+
+        with st.expander("Grounded Evidence Context"):
+            st.text(res["context"]["summary_text"])
+
 with tab_roadmap:
     st.markdown(
         """
         - **Phase 1 (Implemented):** Insider Cluster-Buy Radar (`SEC EDGAR Form 4` -> `pandas` -> `SQLite/SQL`)
         - **Phase 2 (Implemented):** Money Mule Ring Detector (`NetworkX` + Anti-Leakage Graph Risk Classifier)
-        - **Phase 3 (Planned):** Bull vs. Bear AI Debate, Earnings Call Stress Detector, Personal Inflation Tracker
+        - **Phase 3 (Implemented):** Bull vs. Bear AI Debate (SEC + `yfinance` grounded multi-agent + Gemini API / Deterministic)
+        - **Phase 4 (Planned):** Earnings Call Stress Detector, Personal Inflation Tracker
         """
     )
