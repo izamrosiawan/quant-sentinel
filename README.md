@@ -10,7 +10,9 @@ quant-sentinel/
 │   ├── common/          # Shared config (SEED=42, SEC EDGAR headers, paths)
 │   ├── insider_radar/   # Phase 1: Form 4 XML parser, rolling cluster detector, SQLite store
 │   ├── mule_detector/   # Phase 2: NetworkX ring detector and anti-leakage risk classifier
-│   └── bull_bear_ai/    # Phase 3: Grounded Bull vs. Bear multi-agent debate + Judge
+│   ├── bull_bear_ai/    # Phase 3: Grounded Bull vs. Bear multi-agent debate + Judge
+│   ├── earnings_stress/ # Phase 4: Acoustic energy/spectral + transcript hedging stress index
+│   └── inflation_ocr/   # Phase 5: Receipt text/OCR parser + personal vs. official CPI spread
 ├── sql/                 # Portable DDL and indexing schemas
 ├── tests/               # Pytest suite (TDD red-to-green)
 ├── images/              # 300 DPI analytical figures
@@ -59,4 +61,5 @@ streamlit run app.py
 1. **Phase 1 (Implemented):** Insider Cluster-Buy Radar (`SEC EDGAR` -> `pandas` -> `SQLite/SQL`)
 2. **Phase 2 (Implemented):** Money Mule Ring Detector (`NetworkX` + Anti-Leakage Graph Risk Classifier)
 3. **Phase 3 (Implemented):** Bull vs. Bear AI Debate (Grounded Multi-Agent + Gemini API / Deterministic)
-4. **Phase 4 (Planned):** Earnings Call Stress Detector, Personal Inflation Tracker
+4. **Phase 4 (Implemented):** Earnings Call Stress Detector (Acoustic + Transcript Hedging Index)
+5. **Phase 5 (Implemented):** Personal Inflation Tracker (Receipt Parser + Personal vs. Official CPI)

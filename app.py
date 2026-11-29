@@ -3,6 +3,9 @@ import streamlit as st
 
 from src.common.config import DEFAULT_DB_PATH
 from src.bull_bear_ai.pipeline import run_debate_pipeline
+from src.earnings_stress.pipeline import run_earnings_stress_pipeline
+from src.inflation_ocr.pipeline import run_inflation_pipeline
+from src.inflation_ocr.receipt_parser import parse_receipt_text
 from src.insider_radar.pipeline import run_insider_radar
 from src.insider_radar.store import InsiderStore
 from src.mule_detector.pipeline import run_mule_detector
@@ -31,11 +34,13 @@ st.markdown(
 st.title("Quant Sentinel")
 st.caption("Modular financial anomaly detection and market intelligence pipeline.")
 
-tab_radar, tab_mule, tab_debate, tab_roadmap = st.tabs(
+tab_radar, tab_mule, tab_debate, tab_stress, tab_inflation, tab_roadmap = st.tabs(
     [
         "Insider Cluster-Buy Radar",
         "Money Mule Ring Detector",
         "Bull vs. Bear AI Debate",
+        "Earnings Call Stress",
+        "Personal Inflation Tracker",
         "Architecture Roadmap",
     ]
 )
@@ -158,12 +163,44 @@ with tab_debate:
         with st.expander("Grounded Evidence Context"):
             st.text(res["context"]["summary_text"])
 
+with tab_stress:
+    if st.button("Run Earnings Stress Demo"):
+        stress_res = run_earnings_stress_pipeline()
+        st.metric("Stress vs. Next-Day Return Correlation", f"{stress_res['correlation']:.3f}")
+        st.dataframe(stress_res["events"], use_container_width=True, hide_index=True)
+
+with tab_inflation:
+    cpi_pct = st.number_input("Official CPI (%)", min_value=0.0, max_value=25.0, value=3.2, step=0.1)
+    receipt_text = st.text_area(
+        "Optional: Paste Current Receipt Text (leave blank for demo basket)",
+        height=120,
+    )
+    if st.button("Compute Personal Inflation"):
+        if receipt_text.strip():
+            parsed = parse_receipt_text(receipt_text)
+            curr_df = pd.DataFrame(parsed)
+            inf_res = run_inflation_pipeline(
+                baseline_df=curr_df.assign(price=curr_df["price"] * 0.92),
+                current_df=curr_df,
+                official_cpi_rate=cpi_pct / 100.0,
+            )
+        else:
+            inf_res = run_inflation_pipeline(official_cpi_rate=cpi_pct / 100.0)
+
+        comp = inf_res["comparison"]
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Personal Inflation", f"{comp['personal_pct']:.2f}%")
+        c2.metric("Official CPI", f"{comp['official_cpi_pct']:.2f}%")
+        c3.metric("Spread (pp)", f"{comp['spread_pp']:+.2f}", delta=comp["status"])
+        st.dataframe(inf_res["item_deltas"], use_container_width=True, hide_index=True)
+
 with tab_roadmap:
     st.markdown(
         """
         - **Phase 1 (Implemented):** Insider Cluster-Buy Radar (`SEC EDGAR Form 4` -> `pandas` -> `SQLite/SQL`)
         - **Phase 2 (Implemented):** Money Mule Ring Detector (`NetworkX` + Anti-Leakage Graph Risk Classifier)
         - **Phase 3 (Implemented):** Bull vs. Bear AI Debate (SEC + `yfinance` grounded multi-agent + Gemini API / Deterministic)
-        - **Phase 4 (Planned):** Earnings Call Stress Detector, Personal Inflation Tracker
+        - **Phase 4 (Implemented):** Earnings Call Stress Detector (Acoustic RMS/Spectral + Transcript Hedging)
+        - **Phase 5 (Implemented):** Personal Inflation Tracker (Receipt OCR Parser + Personal vs. Official CPI)
         """
     )
